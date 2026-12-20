@@ -457,22 +457,37 @@ function getTurnPrompt() {
   "choices": ["3-4 контекстные реплики/действия от 1-го лица"]
 }`;
 }
-
 async function callLLM(messages, jsonMode = true) {
   if (!state.apiKey) return demoFallback(messages);
-  const base = state.apiUrl.replace(/\/+$/, '');
-  const url = base.endsWith('/v1') ? `${base}/chat/completions` : `${base}/v1/chat/completions`;
-  const body = { model: state.apiModel, messages, temperature: 0.75 };
-  if (jsonMode) body.response_format = { type: 'json_object' };
+  let base = (state.apiUrl || 'https://api.aiai.by/v1').trim().replace(/\/+$/, '');
+  base = base.replace('://aiai.by', '://api.aiai.by');
+  const url = base.endsWith('/chat/completions') ? base : (base.endsWith('/v1') ? `${base}/chat/completions` : `${base}/v1/chat/completions`);
+  const body = {
+    model: (state.apiModel || 'gpt-6-luna').trim(),
+    messages: messages,
+    temperature: 0.75
+  };
+
   const res = await fetch(url, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${state.apiKey}` },
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${state.apiKey.trim()}`
+    },
     body: JSON.stringify(body)
   });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  if (!res.ok) {
+    const errText = await res.text().catch(() => '');
+    throw new Error(`HTTP ${res.status} ${errText.slice(0, 100)}`);
+  }
   const data = await res.json();
   if (data.usage) state.tokensUsed += (data.usage.total_tokens || 0);
   let txt = data.choices[0].message.content.trim().replace(/^```json\s*/i, '').replace(/```$/i, '');
+  const firstBrace = txt.indexOf('{');
+  const lastBrace = txt.lastIndexOf('}');
+  if (jsonMode && firstBrace !== -1 && lastBrace !== -1) {
+    txt = txt.slice(firstBrace, lastBrace + 1);
+  }
   return jsonMode ? JSON.parse(txt) : txt;
 }
 
