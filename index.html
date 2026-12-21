@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -10,17 +9,18 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; font-style: normal !important; }
   body { background-color: #1B2431; color: #D8DEE9; font-size: 16px; line-height: 1.58; display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
-  header { background-color: #161E29; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: #8F9BA8; flex-shrink: 0; }
-  .menu-btn { background: none; border: none; color: #ECEFF4; font-size: 22px; cursor: pointer; padding: 2px 8px; line-height: 1; }
-  .screen { position: fixed; inset: 0; background-color: #1B2431; z-index: 30; padding: 20px 16px 32px; overflow-y: auto; display: none; flex-direction: column; gap: 13px; }
-  #setup-screen { display: flex; }
+  header { background-color: #161E29; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: #8F9BA8; flex-shrink: 0; gap: 8px; }
+  #loc-display { color: #6C7A89; font-size: 13px; text-align: center; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .menu-btn { background: none; border: none; color: #ECEFF4; font-size: 22px; cursor: pointer; padding: 2px 6px; line-height: 1; }
+  .screen { position: fixed; inset: 0; background-color: #1B2431; z-index: 30; padding: 22px 16px 32px; overflow-y: auto; display: none; flex-direction: column; gap: 14px; }
+  #home-screen { display: flex; justify-content: center; }
   #loader-screen { position: fixed; inset: 0; background-color: rgba(22, 30, 41, 0.96); z-index: 50; display: none; flex-direction: column; justify-content: center; align-items: center; padding: 28px; text-align: center; gap: 16px; }
-  h1 { font-size: 19px; font-weight: bold; color: #ECEFF4; }
+  h1 { font-size: 21px; font-weight: bold; color: #ECEFF4; }
   h2 { font-size: 15px; font-weight: bold; color: #A3B1C2; margin-top: 6px; }
   label { font-size: 13px; color: #8F9BA8; display: block; margin-bottom: 4px; }
   input, select, textarea { width: 100%; background-color: #161E29; border: none; color: #ECEFF4; padding: 11px 12px; font-size: 15px; border-radius: 4px; outline: none; }
   textarea { resize: none; height: 80px; }
-  #story-container { flex: 1; overflow-y: auto; padding: 18px 16px 26px; display: flex; flex-direction: column; gap: 15px; scroll-behavior: smooth; }
+  #story-container { flex: 1; overflow-y: auto; padding: 18px 16px 26px; display: flex; flex-direction: column; gap: 14px; scroll-behavior: smooth; }
   #story-container p { margin: 0; color: #D8DEE9; }
   #controls { background-color: #161E29; padding: 10px 12px 14px; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
   #choices { display: flex; flex-direction: column; gap: 6px; }
@@ -28,7 +28,8 @@
   .choice-btn:active { background-color: #2E3C51; }
   .input-row { display: flex; gap: 6px; }
   .input-row input { background-color: #222D3D; padding: 10px 12px; font-size: 15px; }
-  .action-btn { background-color: #222D3D; border: none; color: #ECEFF4; padding: 11px 14px; font-size: 14px; border-radius: 4px; cursor: pointer; text-align: center; }
+  .action-btn { background-color: #222D3D; border: none; color: #ECEFF4; padding: 12px 14px; font-size: 14px; border-radius: 4px; cursor: pointer; text-align: center; }
+  .primary-btn { background-color: #2C3B52; font-weight: bold; font-size: 16px; padding: 15px; }
   .dimmed { color: #525E70 !important; }
   .muted { color: #7B8898; font-size: 13px; line-height: 1.45; }
   .card { background-color: #161E29; padding: 10px 12px; border-radius: 4px; font-size: 14px; color: #C0C8D4; }
@@ -38,15 +39,22 @@
 <body>
 
 <div id="loader-screen">
-  <div style="font-size:15px; color:#ECEFF4; font-weight:bold;" id="loader-title">Подготовка материалов дела...</div>
+  <div style="font-size:15px; color:#ECEFF4; font-weight:bold;" id="loader-title">Подготовка материалов...</div>
   <div class="muted" id="loader-tip" style="max-width:320px;"></div>
+</div>
+
+<div id="home-screen" class="screen">
+  <h1>Хроника дела</h1>
+  <p class="muted" id="home-status">Интерактивный криминальный триллер (2000–2010-е).</p>
+  <button class="action-btn primary-btn" id="resume-btn" style="display:none;" onclick="resumeSavedGame()">Продолжить расследование</button>
+  <button class="action-btn" onclick="tryOpenNewSetup()">Начать новое дело</button>
+  <button class="action-btn" style="color:#A3B1C2;" onclick="openArchive()">Архив дел</button>
 </div>
 <div id="setup-screen" class="screen">
   <div class="row-between">
-    <h1>Хроника дела</h1>
-    <button class="action-btn" style="padding:6px 10px; font-size:13px;" onclick="openArchive()">Архив дел</button>
+    <h1>Настройки нового дела</h1>
+    <button class="action-btn" style="padding:8px 12px;" onclick="openHome()">Назад</button>
   </div>
-  <p class="muted">Криминальный триллер без подсказок и рамок. Мир живёт по часам, а каждая ошибка оставляет след.</p>
   <div>
     <label>Регион (2000–2010-е)</label>
     <select id="cfg-region">
@@ -72,11 +80,11 @@
     </select>
   </div>
   <div>
-    <label>Код дела от друга (оставьте пустым для нового дела)</label>
+    <label>Код дела от друга (оставьте пустым для нового)</label>
     <input type="text" id="cfg-seed" placeholder="Вставьте короткий код или шифр дела...">
   </div>
   <div>
-    <label>Адрес API (по умолчанию AIAI.BY)</label>
+    <label>Адрес API (AIAI.BY)</label>
     <input type="text" id="api-url" value="https://aiai.by">
   </div>
   <div>
@@ -85,10 +93,9 @@
   </div>
   <div>
     <label>API-ключ (пусто = демо-режим)</label>
-    <input type="password" id="api-key" placeholder="sk-...">
+    <input type="password" id="api-key" placeholder="sk-aiai-...">
   </div>
-  <button class="action-btn" style="font-weight:bold; padding:14px;" onclick="initGame()">Начать расследование</button>
-  <button class="action-btn" id="resume-btn" style="display:none; color:#A3B1C2;" onclick="resumeSavedGame()">Продолжить незаконченное дело</button>
+  <button class="action-btn primary-btn" onclick="initGame()">Запустить эпизод</button>
 </div>
 
 <div id="menu-screen" class="screen">
@@ -99,7 +106,7 @@
   <div class="card" id="case-meta-box">Код дела: —</div>
   <h2>Блокнот фактов (обновляется автоматически)</h2>
   <div id="notebook-list" style="display:flex; flex-direction:column; gap:6px;"></div>
-  <h2>Перемещение и действия</h2>
+  <h2>Быстрое перемещение</h2>
   <button class="action-btn" onclick="goLoc('Поехать на место преступления и ещё раз осмотреть окрестности.', false)">Место преступления</button>
   <button class="action-btn" onclick="goLoc('Заехать в ближайшую закусочную, взять горячий кофе и спокойно обдумать зацепки.', false)">Закусочная / Кафе (пауза)</button>
   <button class="action-btn" onclick="goLoc('Пройтись по району и опросить соседей, не видел ли кто чего странного.', false)">Опрос района и соседей</button>
@@ -118,7 +125,7 @@
   <button class="action-btn" onclick="shareCaseCode()">Скопировать код дела для друга</button>
   <button class="action-btn" onclick="exportStoryText()">Скопировать историю как рассказ</button>
   <button class="action-btn" style="color:#E08283;" onclick="surrenderCase()">Сдать дело в архив (признать бессилие)</button>
-  <button class="action-btn" onclick="openSetup()">Выйти на стартовый экран</button>
+  <button class="action-btn" onclick="openHome()">На главный экран</button>
   <div class="muted" id="token-stats" style="text-align:center; margin-top:4px;">Расход за эпизод: ~0 токенов</div>
 </div>
 
@@ -134,20 +141,21 @@
     <textarea id="accuse-reason" placeholder="Изложите факты..."></textarea>
   </div>
   <button class="action-btn" id="consult-btn" onclick="submitAccusation(false)">Посоветоваться (хватит ли улик на ордер?)</button>
-  <button class="action-btn" style="font-weight:bold;" onclick="submitAccusation(true)">Предъявить обвинение (Финал)</button>
+  <button class="action-btn primary-btn" onclick="submitAccusation(true)">Предъявить обвинение (Финал)</button>
   <button class="action-btn" onclick="closeScreens()">Вернуться к расследованию</button>
 </div>
 
 <div id="archive-screen" class="screen">
   <div class="row-between">
     <h1>Архив расследований</h1>
-    <button class="action-btn" onclick="openSetup()">Назад</button>
+    <button class="action-btn" onclick="openHome()">Назад</button>
   </div>
   <div id="archive-list" style="display:flex; flex-direction:column; gap:8px;"></div>
 </div>
 
 <header>
   <span id="clock-display">Вт, 08:15</span>
+  <span id="loc-display">Участок</span>
   <button class="menu-btn" onclick="openMenu()">☰</button>
 </header>
 
@@ -174,9 +182,8 @@ const state = {
   playerActions: [],
   history: [],
   fullLog: [],
-  minutes: 495,
-  dayIndex: 0,
-  days: ['Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс', 'Пн'],
+  timeStr: 'Вт, 08:15',
+  locationStr: 'Участок',
   soundOn: false,
   ttsOn: false,
   scene: 'office',
@@ -190,7 +197,7 @@ const LOADING_TIPS = [
   'Если свидетель сразу называет точное время до минуты — скорее всего, он заучил легенду.',
   'В реальных делах преступники чаще всего прокалываются на чеках с заправок, биллинге и бытовых мелочах.',
   'Не торопись требовать ордер с косвенными уликами: прокурор развернёт дело, а подозреваемый заляжет на дно.',
-  'Если зашёл в тупик — заедь в кафе, выпей кофе и попроси напарника или себя разложить факты по полочкам.'
+  'Если зашёл в тупик — заедь в закусочную, выпей кофе и попроси напарника или себя разложить факты по полочкам.'
 ];
 
 window.onload = () => {
@@ -200,10 +207,36 @@ window.onload = () => {
   if (u) document.getElementById('api-url').value = u;
   if (m) document.getElementById('api-model').value = m;
   if (k) document.getElementById('api-key').value = k;
-  if (localStorage.getItem('det2_active_save')) {
-    document.getElementById('resume-btn').style.display = 'block';
-  }
+  checkSavedResume();
 };
+
+function checkSavedResume() {
+  const raw = localStorage.getItem('det2_active_save');
+  const btn = document.getElementById('resume-btn');
+  const st = document.getElementById('home-status');
+  if (raw) {
+    const p = JSON.parse(raw);
+    btn.style.display = 'block';
+    st.textContent = `В работе: «${p.dossier ? p.dossier.title : 'Дело'}» (${p.timeStr || ''}, ${p.locationStr || ''})`;
+  } else {
+    btn.style.display = 'none';
+    st.textContent = 'Интерактивный криминальный триллер (2000–2010-е).';
+  }
+}
+
+function tryOpenNewSetup() {
+  if (localStorage.getItem('det2_active_save')) {
+    if (!confirm('Текущее расследование не завершено. Вы уверены, что хотите начать новое дело?')) return;
+  }
+  closeScreens();
+  document.getElementById('setup-screen').style.display = 'flex';
+}
+
+function openHome() {
+  closeScreens();
+  checkSavedResume();
+  document.getElementById('home-screen').style.display = 'flex';
+}
 
 function saveActiveGame() {
   if (!state.dossier) return;
@@ -211,8 +244,8 @@ function saveActiveGame() {
     region: state.region, role: state.role, difficulty: state.difficulty,
     seedCode: state.seedCode, dossier: state.dossier, notebook: state.notebook,
     playerActions: state.playerActions, history: state.history.slice(-16),
-    fullLog: state.fullLog, minutes: state.minutes, dayIndex: state.dayIndex,
-    tokensUsed: state.tokensUsed, gameOver: state.gameOver,
+    fullLog: state.fullLog, timeStr: state.timeStr, locationStr: state.locationStr,
+    scene: state.scene, tokensUsed: state.tokensUsed, gameOver: state.gameOver,
     choices: Array.from(document.querySelectorAll('.choice-btn')).map(b => b.textContent)
   };
   localStorage.setItem('det2_active_save', JSON.stringify(payload));
@@ -230,7 +263,7 @@ function resumeSavedGame() {
   document.getElementById('story-container').innerHTML = '';
   state.fullLog.forEach(txt => appendParagraph(txt, false));
   renderChoices(p.choices || []);
-  updateClock(0);
+  setHeaderInfo(state.timeStr, state.locationStr);
   applyRoleUI();
 }
 
@@ -259,9 +292,8 @@ function decodeDossier(str) {
 }
 </script>
 <script>
-}
- const AudioEngine = {
-  ctx: null, timer: null, noiseNode: null, gainNode: null, bgmAudio: null,
+const AudioEngine = {
+  ctx: null, timer: null, noiseNode: null, filterNode: null, gainNode: null, bgmAudio: null,
   init() {
     if (this.ctx) return;
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -273,13 +305,13 @@ function decodeDossier(str) {
     this.noiseNode = this.ctx.createBufferSource();
     this.noiseNode.buffer = buf;
     this.noiseNode.loop = true;
-    const filter = this.ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.value = 260;
+    this.filterNode = this.ctx.createBiquadFilter();
+    this.filterNode.type = 'lowpass';
+    this.filterNode.frequency.value = 250;
     this.gainNode = this.ctx.createGain();
-    this.gainNode.gain.value = 0.012;
-    this.noiseNode.connect(filter);
-    filter.connect(this.gainNode);
+    this.gainNode.gain.value = 0.01;
+    this.noiseNode.connect(this.filterNode);
+    this.filterNode.connect(this.gainNode);
     this.gainNode.connect(this.ctx.destination);
     this.noiseNode.start();
   },
@@ -294,48 +326,54 @@ function decodeDossier(str) {
     if (!state.soundOn) return;
     this.resume();
     clearInterval(this.timer);
-    this.gainNode.gain.value = sc === 'car' ? 0.025 : (sc === 'rain' ? 0.022 : 0.01);
+    if (sc === 'forest') { this.filterNode.frequency.value = 420; this.gainNode.gain.value = 0.018; }
+    else if (sc === 'car') { this.filterNode.frequency.value = 180; this.gainNode.gain.value = 0.025; }
+    else if (sc === 'rain') { this.filterNode.frequency.value = 650; this.gainNode.gain.value = 0.02; }
+    else { this.filterNode.frequency.value = 260; this.gainNode.gain.value = 0.01; }
+
     this.timer = setInterval(() => {
       if (!state.soundOn || this.bgmAudio) return;
       this.resume();
       if (sc === 'car') {
-        this.blip(115, 75, 0.25, 0.018); // дворники
-        if (Math.random() > 0.6) this.passCar();
-      } else if (sc === 'street' || sc === 'office') {
-        if (Math.random() > 0.55) this.passCar(); // машина вдалеке
-        if (Math.random() > 0.72) this.trainClack(); // электричка на фоне
-        if (Math.random() > 0.65) this.footstep(); // редкие шаги
+        this.blip(115, 75, 0.24, 0.016);
+        if (Math.random() > 0.55) this.passCar();
       } else if (sc === 'cafe') {
-        if (Math.random() > 0.5) this.blip(1850, 1400, 0.06, 0.008);
+        if (Math.random() > 0.35) this.murmur(); // приглушённые голоса на фоне
+        if (Math.random() > 0.65) this.blip(1900, 1450, 0.06, 0.008); // посуда
+      } else if (sc === 'forest') {
+        if (Math.random() > 0.55) this.blip(780, 320, 0.04, 0.009); // треск ветки
+      } else if (sc === 'street') {
+        if (Math.random() > 0.45) this.passCar();
+        if (Math.random() > 0.6) this.footstep();
       } else if (sc === 'rain') {
-        if (Math.random() > 0.35) this.blip(920, 520, 0.04, 0.007);
-        if (Math.random() > 0.7) this.passCar();
+        if (Math.random() > 0.3) this.blip(950, 520, 0.035, 0.007);
+      } else {
+        if (Math.random() > 0.72) this.footstep(); // тихий офис/помещение
       }
-    }, 2400);
+    }, 2200);
+  },
+  murmur() {
+    [130, 165, 145].forEach((freq, idx) => {
+      setTimeout(() => { if (state.soundOn) this.blip(freq, freq * 0.88, 0.18, 0.012); }, idx * 210);
+    });
   },
   passCar() {
+    if (!this.ctx) return;
     const now = this.ctx.currentTime;
     const osc = this.ctx.createOscillator();
     const g = this.ctx.createGain();
     osc.type = 'triangle';
-    osc.frequency.setValueAtTime(65, now);
-    osc.frequency.linearRampToValueAtTime(95, now + 0.9);
-    osc.frequency.linearRampToValueAtTime(52, now + 2.1);
+    osc.frequency.setValueAtTime(62, now);
+    osc.frequency.linearRampToValueAtTime(92, now + 0.8);
+    osc.frequency.linearRampToValueAtTime(50, now + 1.9);
     g.gain.setValueAtTime(0.0001, now);
-    g.gain.linearRampToValueAtTime(0.028, now + 0.9);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + 2.1);
+    g.gain.linearRampToValueAtTime(0.025, now + 0.8);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 1.9);
     osc.connect(g); g.connect(this.ctx.destination);
-    osc.start(now); osc.stop(now + 2.1);
-  },
-  trainClack() {
-    [0, 0.16, 0.55, 0.71].forEach(offset => {
-      setTimeout(() => { if (state.soundOn) this.blip(140, 60, 0.08, 0.016); }, offset * 1000);
-    });
+    osc.start(now); osc.stop(now + 1.9);
   },
   footstep() {
-    [0, 0.55, 1.1].forEach(offset => {
-      setTimeout(() => { if (state.soundOn) this.blip(220, 90, 0.05, 0.012); }, offset * 1000);
-    });
+    [0, 0.55].forEach(off => setTimeout(() => { if (state.soundOn) this.blip(210, 85, 0.05, 0.011); }, off * 1000));
   },
   blip(f1, f2, dur, vol) {
     if (!this.ctx) return;
@@ -356,17 +394,66 @@ function decodeDossier(str) {
   }
 };
 
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && state.soundOn) AudioEngine.resume();
-});
-document.addEventListener('touchstart', () => {
-  if (state.soundOn) AudioEngine.resume();
-}, { passive: true });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && state.soundOn) AudioEngine.resume(); });
+document.addEventListener('touchstart', () => { if (state.soundOn) AudioEngine.resume(); }, { passive: true });
 
-
-function hideLoader() {
-  document.getElementById('loader-screen').style.display = 'none';
+function toggleSound() {
+  state.soundOn = !state.soundOn;
+  document.getElementById('sound-btn').textContent = state.soundOn ? 'Фон: вкл' : 'Фон: выкл';
+  if (state.soundOn) AudioEngine.setScene(state.scene);
+  else AudioEngine.stop();
 }
+
+function loadCustomBGM(input) {
+  const file = input.files[0];
+  if (!file) return;
+  if (AudioEngine.bgmAudio) AudioEngine.bgmAudio.pause();
+  AudioEngine.bgmAudio = new Audio(URL.createObjectURL(file));
+  AudioEngine.bgmAudio.loop = true;
+  AudioEngine.bgmAudio.volume = 0.35;
+  state.soundOn = true;
+  document.getElementById('sound-btn').textContent = 'Фон: MP3';
+  AudioEngine.bgmAudio.play().catch(() => {});
+}
+
+function toggleTTS() {
+  state.ttsOn = !state.ttsOn;
+  document.getElementById('tts-btn').textContent = state.ttsOn ? 'Голос: вкл' : 'Голос: выкл';
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  if (state.ttsOn) {
+    const unlock = new SpeechSynthesisUtterance('Озвучка включена');
+    unlock.lang = 'ru-RU';
+    window.speechSynthesis.speak(unlock);
+  }
+}
+
+function speakText(text) {
+  if (!state.ttsOn || !window.speechSynthesis || !text) return;
+  window.speechSynthesis.cancel();
+  const clean = text.replace(/\(([^)]+)\)\s*—/g, '$1:').replace(/[()]/g, '');
+  const utter = new SpeechSynthesisUtterance(clean);
+  const voices = window.speechSynthesis.getVoices();
+  const ruVoice = voices.find(v => v.lang.includes('ru'));
+  if (ruVoice) utter.voice = ruVoice;
+  utter.lang = 'ru-RU';
+  utter.rate = 0.96;
+  window.speechSynthesis.speak(utter);
+}
+
+function setHeaderInfo(timeStr, locStr) {
+  if (timeStr) state.timeStr = timeStr;
+  if (locStr) state.locationStr = locStr;
+  document.getElementById('clock-display').textContent = state.timeStr;
+  document.getElementById('loc-display').textContent = state.locationStr;
+}
+
+function showLoader(title) {
+  document.getElementById('loader-title').textContent = title || 'Обработка данных...';
+  document.getElementById('loader-tip').textContent = LOADING_TIPS[Math.floor(Math.random() * LOADING_TIPS.length)];
+  document.getElementById('loader-screen').style.display = 'flex';
+}
+function hideLoader() { document.getElementById('loader-screen').style.display = 'none'; }
 </script>
 <script>
 function buildSeedContext(seedStr) {
@@ -383,32 +470,32 @@ function buildSeedContext(seedStr) {
     'человек при должности или мелкий предприниматель, заметающий финансовые следы',
     'редкий серийный преступник (15% шанс) с повторяющимся почерком'
   ];
-  const kType = killerTypes[Math.floor(rnd() * killerTypes.length)];
-  const isRealBase = rnd() < 0.85;
-  return { reg, rl, year, kType, isRealBase };
+  return { reg, rl, year, kType: killerTypes[Math.floor(rnd() * killerTypes.length)], isRealBase: rnd() < 0.85 };
 }
 
 function getDossierPrompt(ctx) {
   const regText = ctx.reg === 'usa'
-    ? `США, ${ctx.year} год. Пригород, трассы, придорожные закусочные, мотели, биллинг сотовых вышек.`
+    ? `США, ${ctx.year} год. Пригород, трассы, закусочные, мотели, биллинг сотовых вышек.`
     : `Бывший СНГ, ${ctx.year} год. Панельные дворы, гаражные кооперативы, электрички, рынки, уставшие опера.`;
   const roleText = ctx.rl === 'detective'
-    ? 'Главный герой — штатный следователь/детектив. У него есть напарник-аналитик (например, закрытая и умная Клэр Новак или местный напарник с прописанным психотипом).'
+    ? 'Главный герой — штатный следователь/детектив. У него есть напарник-аналитик (например, закрытая и умная Клэр Новак или местный напарник).'
     : 'Главный герой — гражданский (родственник жертвы или частное лицо без удостоверения, ордеров и доступа в морг/лабораторию). Напарника нет.';
 
-  return `Ты сценарист жесткой реалистичной криминальной хроники. Сгенерируй СТРОГО JSON без markdown.
+  return `Ты сценарист жесткой реалистичной криминальной хроники. Верни СТРОГО валидный JSON-объект без markdown и пояснений.
 Вводные: ${regText} ${roleText}
 Профиль преступника: ${ctx.kType}.
-Основа сюжета: ${ctx.isRealBase ? 'Опирайся на логику реальных криминальных дел 1990-2010-х (укажи реальный прототип или типичную следственную практику в поле real_case_basis).' : 'Реалистичный художественный триллер.'}
+Основа сюжета: ${ctx.isRealBase ? 'Реальная криминальная практика 1990-2010-х (укажи прототип в real_case_basis).' : 'Реалистичный психологический триллер.'}
 Сложность: ${state.difficulty} из 3.
-Правила:
-- Только простые приземленные имена и фамилии под выбранный регион (без вычурности).
-- Убийца — один (или группа) из 3-4 подозреваемых.
+СТРОГИЕ ПРАВИЛА ФОРМАТА:
+1. Весь текст строго от 1-го лица ("Я открыл папку...", "Я посмотрел..."). Никакого 3-го лица для героя!
+2. Реплики любого персонажа начинаются строго с новой строки в формате: (Имя) — текст реплики.
+3. Только простые приземленные имена и фамилии под выбранный регион.
+4. Если вариант кнопки ведёт в другую локацию, обязательно допиши в конце в квадратных скобках: [Переезд: название места].
 Структура JSON:
 {
   "title": "Короткое название дела",
   "hero_name": "Имя Фамилия героя",
-  "partner_profile": "Имя, роль и психотип напарника (или 'Нет' для гражданского)",
+  "partner_profile": "Имя, роль и психотип напарника (или 'Нет')",
   "victim": "Имя Фамилия, возраст, детали",
   "killer": "Имя Фамилия истинного убийцы",
   "motive": "Приземленный мотив",
@@ -417,71 +504,78 @@ function getDossierPrompt(ctx) {
   "suspects": [{"name": "Имя Фамилия", "role": "кто он", "alibi": "версия", "secret": "что скрывает", "psychotype": "реакция на давление"}],
   "real_clues": ["улика 1", "улика 2", "улика 3"],
   "false_leads": ["ложная зацепка"],
-  "timeline_events": [
-    {"time": "Вт, 15:00", "event": "скрытое действие убийцы или свидетеля"},
-    {"time": "Ср, 11:00", "event": "обострение ситуации или попытка замести следы"}
-  ],
+  "timeline_events": [{"time": "Вт, 15:00", "event": "скрытое действие убийцы"}],
   "initial_notes": ["Краткий стартовый факт 1", "Краткий стартовый факт 2"],
-  "opening_scene": "Первая сцена (3-4 абзаца, много бытовых деталей, запахов, без курсива). Если есть напарник, ставь (Имя) перед его репликами.",
-  "initial_choices": ["Вариант действия/реплики от 1-го лица 1", "Вариант 2", "Вариант 3"]
+  "start_time": "Вт, 08:15",
+  "start_location": "Название стартового места (например: Кабинет в отделе)",
+  "opening_scene": "Первая сцена (3-4 абзаца от 1-го лица, много бытовых деталей, без курсива). Реплики строго с новой строки: (Имя) — текст.",
+  "initial_choices": ["Вариант действия/реплики от 1-го лица 1", "Вариант 2 [Переезд: место]", "Вариант 3"]
 }`;
 }
 
 function getTurnPrompt() {
   return `Ты ведущий реалистичного детективного триллера (2000-2010-е).
 СКРЫТОЕ ДОСЬЕ: ${JSON.stringify(state.dossier)}
-БЛОКНОТ ФАКТОВ (долговременная память): ${JSON.stringify(state.notebook)}
-НЕОБРАТИМЫЕ ПОСТУПКИ ГЕРОЯ (саботаж, насилие, хвосты): ${JSON.stringify(state.playerActions)}
-ТЕКУЩЕЕ ВРЕМЯ: ${document.getElementById('clock-display').textContent}. СЛОЖНОСТЬ: ${state.difficulty}/3. РОЛЬ: ${state.role}.
+БЛОКНОТ ФАКТОВ: ${JSON.stringify(state.notebook)}
+ПОСТУПКИ ГЕРОЯ: ${JSON.stringify(state.playerActions)}
+ТЕКУЩЕЕ ВРЕМЯ: ${state.timeStr}. ТЕКУЩАЯ ЛОКАЦИЯ: ${state.locationStr}. СЛОЖНОСТЬ: ${state.difficulty}/3. РОЛЬ: ${state.role}.
 
-ПРАВИЛА:
-1. Стиль: суровая криминальная книга без рамок, курсива и системных подсказок. Если в сцене больше двух говорящих, ставь (Имя) перед репликой.
-2. Свобода мира: герой может поехать куда угодно, сидеть в машине, включить музыку, наблюдать за домом, проколоть шину или давить на свидетеля. Если герой пытается найти предмет (например, ноутбук), логично импровизируй в рамках правды дела, не ломая личность убийцы.
-3. Психология: свидетели путают детали, забывают время, боятся. Напарник сближается или отдаляется строго по своему психотипу и поступкам героя.
-4. Опасность: если герой один без поддержки лезет в логово вооружённого убийцы — возможна тяжёлая рана или гибель (hero_dead: true).
-5. Отвечай СТРОГО JSON без markdown:
+СТРОГИЕ ПРАВИЛА:
+1. Повествование строго от 1-го лица ("Я..."). Никакого курсива и системных подсказок.
+2. Реплики персонажей начинаются строго с новой строки в формате: (Имя) — текст реплики.
+3. Логика часов ("time"): укажи точное новое время с учётом действия (например, "Вт, 09:40" или "Ср, 07:05", если герой лёг спать до 7 утра). Короткий вопрос на допросе занимает 5-15 минут, переезд — 30-60 минут. Не сбивай время суток!
+4. Локация ("location"): укажи коротко, где сейчас находится герой (включая любые новые места: "Лес у трассы", "Гаражный кооператив", "В машине", "Дом Иванова").
+5. Кнопки ("choices"): на сложности 2 и 3 давай только базовые реплики, чтобы сложные ходы игрок вписывал сам. Если кнопка предполагает поездку в другое место, обязательно укажи в конце: [Переезд: куда].
+6. Отвечай СТРОГО валидным JSON без markdown:
 {
-  "narrative": "Текст сцены (2-4 абзаца через \\n\\n). Не повторяй реплику игрока.",
-  "minutes_passed": число минут (от 10 до 120),
-  "sound": "office" | "car" | "rain" | "cafe",
-  "new_note": "Если в сцене всплыл новый важный факт/адрес/алиби — запиши 1 короткой строкой, иначе пусто ''",
-  "risky_act": "Если герой совершил саботаж/преступление/убийство — запиши это с пометкой, видели ли его, иначе ''",
+  "narrative": "Текст сцены (2-4 абзаца от 1-го лица через \\n\\n, реплики с новой строки: (Имя) — текст). Не повторяй реплику игрока.",
+  "time": "День недели, ЧЧ:ММ",
+  "location": "Текущая локация (1-3 слова)",
+  "sound": "office" | "car" | "rain" | "cafe" | "forest" | "street",
+  "new_note": "Если всплыл новый важный факт — 1 короткая строка, иначе ''",
+  "risky_act": "Если герой совершил саботаж/преступление — запиши, иначе ''",
   "hero_dead": false,
-  "choices": ["3-4 контекстные реплики/действия от 1-го лица"]
+  "choices": ["3-4 варианта действий/реплик от 1-го лица"]
 }`;
 }
-async function callLLM(messages, jsonMode = true) {
-  if (!state.apiKey) return demoFallback(messages);
+
+async function callLLM(messages, jsonMode = true, attempt = 1) {
+  if (!state.apiKey) return demoFallback();
   let base = (state.apiUrl || 'https://api.aiai.by/v1').trim().replace(/\/+$/, '');
   base = base.replace('://aiai.by', '://api.aiai.by');
   const url = base.endsWith('/chat/completions') ? base : (base.endsWith('/v1') ? `${base}/chat/completions` : `${base}/v1/chat/completions`);
-  const body = {
-    model: (state.apiModel || 'gpt-6-luna').trim(),
-    messages: messages,
-    temperature: 0.75
-  };
 
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${state.apiKey.trim()}`
-    },
-    body: JSON.stringify(body)
-  });
-  if (!res.ok) {
-    const errText = await res.text().catch(() => '');
-    throw new Error(`HTTP ${res.status} ${errText.slice(0, 100)}`);
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${state.apiKey.trim()}` },
+      body: JSON.stringify({ model: (state.apiModel || 'gpt-6-luna').trim(), messages, temperature: 0.7 })
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (data.usage) state.tokensUsed += (data.usage.total_tokens || 0);
+    let txt = (data.choices[0].message.content || '').trim().replace(/^```json\s*/i, '').replace(/```$/i, '');
+    if (!jsonMode) return txt;
+
+    const s = txt.indexOf('{');
+    const e = txt.lastIndexOf('}');
+    if (s !== -1 && e !== -1) {
+      try {
+        return JSON.parse(txt.slice(s, e + 1));
+      } catch (parseErr) {
+        if (attempt < 2) return callLLM(messages, jsonMode, attempt + 1);
+      }
+    }
+    return {
+      narrative: txt || 'Тишина затянулась. Я перевёл дух и посмотрел по сторонам.',
+      time: state.timeStr, location: state.locationStr, sound: state.scene,
+      new_note: '', risky_act: '', hero_dead: false,
+      choices: ['Осмотреться внимательнее', 'Продолжить разговор']
+    };
+  } catch (err) {
+    if (attempt < 2) return callLLM(messages, jsonMode, attempt + 1);
+    throw err;
   }
-  const data = await res.json();
-  if (data.usage) state.tokensUsed += (data.usage.total_tokens || 0);
-  let txt = data.choices[0].message.content.trim().replace(/^```json\s*/i, '').replace(/```$/i, '');
-  const firstBrace = txt.indexOf('{');
-  const lastBrace = txt.lastIndexOf('}');
-  if (jsonMode && firstBrace !== -1 && lastBrace !== -1) {
-    txt = txt.slice(firstBrace, lastBrace + 1);
-  }
-  return jsonMode ? JSON.parse(txt) : txt;
 }
 
 function demoFallback() {
@@ -490,27 +584,24 @@ function demoFallback() {
       r({
         title: "Дело у старого дока", hero_name: "Рэй Миллер", partner_profile: "Клэр Новак, закрытый аналитик",
         victim: "Томас Рид, 44 года", killer: "Дэвид Брукс", motive: "Растрата и шантаж", method: "Выстрел в салоне авто",
-        real_case_basis: "Типичное бытовое убийство между деловыми партнёрами из-за скрытой недостачи.",
+        real_case_basis: "Типичное бытовое убийство между партнёрами из-за скрытой недостачи.",
         initial_notes: ["Жертва: Томас Рид, найден в машине у дока", "Подозреваемый: совладелец Дэвид Брукс"],
-        opening_scene: "В кабинете пахло остывшим кофе и мокрой шерстью. За окном моросил октябрьский дождь.\n\n(Клэр) Томас Рид найден в своем «Бьюике» у старого дока. Исчез рабочий ноутбук, но кошелек на месте. Жена говорит, он задержался на сверке с совладельцем Дэвидом Бруксом.",
-        initial_choices: ["Поехали в автосалон к Бруксу.", "Осмотрим пустырь и машину Рида.", "Заедем в закусочную, обсудим распечатку звонков."]
+        start_time: "Вт, 08:15", start_location: "Кабинет в отделе",
+        opening_scene: "В кабинете пахло остывшим кофе и мокрой шерстью. Я потёр переносицу и открыл свежую папку.\n\n(Клэр) — Томас Рид найден в своем «Бьюике» у старого дока. Исчез рабочий ноутбук, но кошелёк на месте. Жена говорит, он задержался на сверке с совладельцем Дэвидом Бруксом.",
+        initial_choices: ["Поехать в автосалон к Бруксу [Переезд: автосалон]", "Осмотреть машину Рида [Переезд: старый док]", "Позвонить жене Рида из кабинета"]
       });
     } else {
       r({
-        narrative: "(Клэр) Демо-режим работает без API-ключа. В бардачке машины Рида нашлась квитанция из ломбарда на имя Дэвида Брукса, выписанная за два дня до убийства.",
-        minutes_passed: 30, sound: "car", new_note: "Квитанция из ломбарда на имя Брукса", risky_act: "", hero_dead: false,
-        choices: ["Едем задерживать Брукса.", "Поедем к прокурору за ордером."]
+        narrative: "Я внимательно осмотрел салон и заглянул в бардачок.\n\n(Клэр) — Смотри сюда. Квитанция из ломбарда на имя Дэвида Брукса, выписанная за два дня до убийства.",
+        time: "Вт, 09:10", location: "Старый док", sound: "street", new_note: "Квитанция из ломбарда на имя Брукса",
+        risky_act: "", hero_dead: false, choices: ["Едем брать Брукса [Переезд: автосалон]", "К прокурору за ордером [Переезд: прокуратура]"]
       });
     }
-  }, 500));
+  }, 400));
 }
 </script>
-
 <script>
-function closeScreens() {
-  document.querySelectorAll('.screen').forEach(s => s.style.display = 'none');
-}
-function openSetup() { closeScreens(); document.getElementById('setup-screen').style.display = 'flex'; }
+function closeScreens() { document.querySelectorAll('.screen').forEach(s => s.style.display = 'none'); }
 
 function openMenu() {
   closeScreens();
@@ -550,15 +641,17 @@ function openAccuse() {
 }
 
 function appendParagraph(text, record = true) {
+  if (!text || typeof text !== 'string') return;
+  const formatted = text.replace(/([^\n])\s*(\([А-ЯЁA-Z][а-яёa-zA-Z0-9\s-]{1,25}\)\s*[—–-]?)/g, '$1\n\n$2');
   const box = document.getElementById('story-container');
-  text.split(/\n+/).forEach(line => {
+  formatted.split(/\n+/).forEach(line => {
     const c = line.trim();
     if (!c) return;
     const p = document.createElement('p');
     p.textContent = c;
     box.appendChild(p);
   });
-  if (record) state.fullLog.push(text);
+  if (record) state.fullLog.push(formatted);
   box.scrollTop = box.scrollHeight;
 }
 
@@ -569,7 +662,11 @@ function renderChoices(list) {
     const b = document.createElement('button');
     b.className = 'choice-btn';
     b.textContent = txt;
-    b.onclick = () => processTurn(txt);
+    b.onclick = () => {
+      const moveMatch = txt.match(/\[Переезд:\s*([^\]]+)\]/i);
+      if (moveMatch && !confirm(`Это действие перенесёт вас в локацию «${moveMatch[1]}» и займёт время на дорогу. Переехать?`)) return;
+      processTurn(txt.replace(/\s*\[Переезд:[^\]]+\]/i, '').trim());
+    };
     box.appendChild(b);
   });
 }
@@ -587,8 +684,7 @@ async function initGame() {
   state.role = document.getElementById('cfg-role').value;
   state.difficulty = document.getElementById('cfg-diff').value;
   state.history = []; state.fullLog = []; state.notebook = []; state.playerActions = [];
-  state.minutes = 495; state.dayIndex = 0; state.tokensUsed = 0; state.gameOver = false;
-  updateClock(0);
+  state.tokensUsed = 0; state.gameOver = false;
   closeScreens();
   document.getElementById('story-container').innerHTML = '';
   document.getElementById('choices').innerHTML = '';
@@ -599,6 +695,7 @@ async function initGame() {
       state.dossier = dec.d; state.region = dec.r; state.role = dec.rl;
       state.difficulty = dec.df; state.seedCode = dec.sc;
       state.notebook = [...(state.dossier.initial_notes || [])];
+      setHeaderInfo(state.dossier.start_time || 'Вт, 08:15', state.dossier.start_location || 'Участок');
       applyRoleUI();
       appendParagraph(state.dossier.opening_scene);
       state.history.push({ role: 'assistant', content: state.dossier.opening_scene });
@@ -617,6 +714,7 @@ async function initGame() {
     const dos = await callLLM([{ role: 'user', content: getDossierPrompt(ctx) }]);
     state.dossier = dos;
     state.notebook = [...(dos.initial_notes || [])];
+    setHeaderInfo(dos.start_time || 'Вт, 08:15', dos.start_location || 'Участок');
     appendParagraph(dos.opening_scene);
     state.history.push({ role: 'assistant', content: dos.opening_scene });
     renderChoices(dos.initial_choices);
@@ -639,13 +737,14 @@ async function processTurn(playerText) {
   showLoader('Время идёт...');
   try {
     const res = await callLLM(msgs);
-    updateClock(res.minutes_passed || 25);
+    setHeaderInfo(res.time || state.timeStr, res.location || state.locationStr);
     if (res.sound) AudioEngine.setScene(res.sound);
     if (res.new_note) state.notebook.push(res.new_note);
     if (res.risky_act) state.playerActions.push(res.risky_act);
-    appendParagraph(res.narrative);
-    speakText(res.narrative);
-    state.history.push({ role: 'assistant', content: res.narrative });
+    const storyText = res.narrative || 'Я молча обдумал услышанное и осмотрелся.';
+    appendParagraph(storyText);
+    speakText(storyText);
+    state.history.push({ role: 'assistant', content: storyText });
     if (res.hero_dead) {
       finishEpisode('Герой погиб при исполнении', 'Вы не вернулись с этого задания.');
     } else {
